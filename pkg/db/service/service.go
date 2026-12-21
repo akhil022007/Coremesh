@@ -8,4 +8,5 @@ import (
 
 type Service interface {
 	CreateVault(ctx context.Context, s *vault.Set) error
+	GetVault(ctx context.Context, namespace, vaultID string) (*vault.Set, error)
 }
