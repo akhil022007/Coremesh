@@ -8,9 +8,11 @@ import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/abhi022002/Coremesh/proto/gen/coremesh/v1;coremeshv1";
 
-//creating column which helps to create table
+// Creating a column which helps to create a table.
 message Column {
   string name = 1;
+
+  // Allowed values: string, int, float, bool (lowercase).
   string data_type = 2;
 }
 
@@ -20,6 +22,7 @@ message CreateVaultRequest {
   string table = 2;
   repeated Column columns = 3;
 }
+
 message CreateVaultResponse {
   string vault_id = 1;
 }
@@ -56,7 +59,7 @@ message ListVaultsResponse {
   repeated GetVaultResponse vaults = 1;
 }
 
-//update vault
+// Update Vault
 message UpdateVaultRequest {
   string vault_id = 1;
   string display_name = 2;
@@ -67,6 +70,7 @@ message UpdateVaultRequest {
 message UpdateVaultResponse {
   GetVaultResponse vault = 1;
 }
+
 // Service definition
 service SchemaService {
   rpc CreateVault(CreateVaultRequest) returns (CreateVaultResponse) {
@@ -75,9 +79,11 @@ service SchemaService {
       body: "*"
     };
   }
+
   rpc GetVault(GetVaultRequest) returns (GetVaultResponse) {
     option (google.api.http) = {get: "/v1/vaults/{vault_id}"};
   }
+
   rpc DeleteVault(DeleteVaultRequest) returns (DeleteVaultResponse) {
     option (google.api.http) = {delete: "/v1/vaults/{vault_id}"};
   }
@@ -88,6 +94,7 @@ service SchemaService {
       body: "*"
     };
   }
+
   rpc ListVaults(ListVaultsRequest) returns (ListVaultsResponse) {
     option (google.api.http) = {get: "/v1/vaults"};
   }
