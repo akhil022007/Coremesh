@@ -60,8 +60,8 @@ func (v *Validator) ValidateCreateVaultRequest(s *vault.Set) error {
 			)
 		}
 
-		dataType := strings.ToLower(col.DataType)
-		switch dataType {
+		// Accept only the exact lowercase data types.
+		switch col.DataType {
 		case "string", "int", "float", "bool":
 		default:
 			return status.Errorf(

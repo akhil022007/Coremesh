@@ -90,6 +90,30 @@ var _ = Describe("Vault Validator", func() {
 		expectInvalid(s, fmt.Sprintf(cerrors.MsgInvalidDataType, "email", "date"))
 	})
 
+	It("rejects uppercase data types", func() {
+		s := makeSet("customers", "students", []columns.Column{
+			{ID: "c_12345678", Name: "email", DataType: "STRING"},
+		}, 1, 1)
+		expectInvalid(s, fmt.Sprintf(cerrors.MsgInvalidDataType, "email", "STRING"))
+	})
+
+	It("rejects mixed-case data types", func() {
+		s := makeSet("customers", "students", []columns.Column{
+			{ID: "c_12345678", Name: "email", DataType: "String"},
+		}, 1, 1)
+		expectInvalid(s, fmt.Sprintf(cerrors.MsgInvalidDataType, "email", "String"))
+	})
+
+	It("accepts all supported lowercase data types", func() {
+		for _, dataType := range []string{"string", "int", "float", "bool"} {
+			s := makeSet("customers", "students", []columns.Column{
+				{ID: "c_12345678", Name: "email", DataType: dataType},
+			}, 1, 1)
+
+			Expect(validator.ValidateCreateVaultRequest(s)).To(Succeed())
+		}
+	})
+
 	It("rejects duplicate column names case-insensitively", func() {
 		s := makeSet("customers", "students", []columns.Column{
 			{ID: "c_12345678", Name: "Email", DataType: "string"},
