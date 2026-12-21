@@ -62,8 +62,17 @@ func (s *VaultService) GetVault(
 	ctx context.Context,
 	req *coremeshv1.GetVaultRequest,
 ) (*coremeshv1.GetVaultResponse, error) {
+
+	v, err := s.db.GetVault(ctx, s.namespace, req.GetVaultId())
+	if err != nil {
+		log.Printf("get vault: %v", err)
+		return nil, status.Error(codes.NotFound, "vault not found")
+	}
+
 	return &coremeshv1.GetVaultResponse{
-		VaultId: req.GetVaultId(),
+		VaultId: v.VaultID(),
+		Name:    v.Name(),
+		Table:   v.TableBin().Name(),
 	}, nil
 }
 
