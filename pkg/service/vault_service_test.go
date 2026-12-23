@@ -9,8 +9,8 @@ import (
 	dbservice "github.com/abhi022002/Coremesh/pkg/db/service"
 	"github.com/abhi022002/Coremesh/pkg/validation"
 	coremeshv1 "github.com/abhi022002/Coremesh/proto/gen/coremesh/v1"
-	aero "github.com/aerospike/aerospike-client-go/v8"
 
+	aero "github.com/aerospike/aerospike-client-go/v8"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	"google.golang.org/grpc/codes"
@@ -47,11 +47,7 @@ var _ = Describe("VaultService", func() {
 		Expect(resp).NotTo(BeNil())
 		Expect(resp.GetVaultId()).NotTo(BeEmpty())
 
-		key, keyErr := aero.NewKey(
-			namespace,
-			entity.VaultSetName,
-			resp.GetVaultId(),
-		)
+		key, keyErr := aero.NewKey(namespace, entity.VaultSetName, resp.GetVaultId())
 		Expect(keyErr).NotTo(HaveOccurred())
 
 		DeferCleanup(func() {
@@ -118,7 +114,7 @@ var _ = Describe("VaultService", func() {
 		Expect(scanErr).NotTo(HaveOccurred())
 
 		DeferCleanup(func() {
-			records.Close()
+			Expect(records.Close()).To(Succeed())
 		})
 
 		vaultFound := false
@@ -142,11 +138,7 @@ var _ = Describe("VaultService", func() {
 		client.Close()
 
 		db := dbservice.NewDBService(client)
-		svc := NewVaultService(
-			db,
-			validation.NewValidator(),
-			namespace,
-		)
+		svc := NewVaultService(db, validation.NewValidator(), namespace)
 
 		_, createErr := svc.CreateVault(
 			context.Background(),
@@ -180,11 +172,7 @@ var _ = Describe("VaultService", func() {
 
 		Expect(createErr).NotTo(HaveOccurred())
 
-		key, keyErr := aero.NewKey(
-			namespace,
-			entity.VaultSetName,
-			createResp.GetVaultId(),
-		)
+		key, keyErr := aero.NewKey(namespace, entity.VaultSetName, createResp.GetVaultId())
 		Expect(keyErr).NotTo(HaveOccurred())
 
 		DeferCleanup(func() {
@@ -194,9 +182,7 @@ var _ = Describe("VaultService", func() {
 
 		resp, getErr := vaultService.GetVault(
 			context.Background(),
-			&coremeshv1.GetVaultRequest{
-				VaultId: createResp.GetVaultId(),
-			},
+			&coremeshv1.GetVaultRequest{VaultId: createResp.GetVaultId()},
 		)
 
 		Expect(getErr).NotTo(HaveOccurred())
@@ -204,49 +190,166 @@ var _ = Describe("VaultService", func() {
 		Expect(resp.GetVaultId()).To(Equal(createResp.GetVaultId()))
 		Expect(resp.GetName()).To(Equal("getvaulttest"))
 		Expect(resp.GetTable()).To(Equal("students"))
+		Expect(resp.GetVersion()).To(Equal(int32(1)))
+		Expect(resp.GetColumns()).To(HaveLen(1))
+		Expect(resp.GetCreateTime()).NotTo(BeNil())
 	})
 
-	It("should delete a vault ID", func() {
-		resp, err := vaultService.DeleteVault(
+	It("should delete an existing vault", func() {
+		createResp, createErr := vaultService.CreateVault(
 			context.Background(),
-			&coremeshv1.DeleteVaultRequest{VaultId: "test-id"},
+			&coremeshv1.CreateVaultRequest{
+				Name:  "delete-test",
+				Table: "students",
+				Columns: []*coremeshv1.Column{
+					{Name: "name", DataType: "string"},
+				},
+			},
+		)
+		Expect(createErr).NotTo(HaveOccurred())
+
+		vaultID := createResp.GetVaultId()
+
+		resp, deleteErr := vaultService.DeleteVault(
+			context.Background(),
+			&coremeshv1.DeleteVaultRequest{VaultId: vaultID},
 		)
 
-		Expect(err).NotTo(HaveOccurred())
-		Expect(resp.GetVaultId()).To(Equal("test-id"))
+		Expect(deleteErr).NotTo(HaveOccurred())
+		Expect(resp.GetVaultId()).To(Equal(vaultID))
+
+		_, getErr := vaultService.GetVault(
+			context.Background(),
+			&coremeshv1.GetVaultRequest{VaultId: vaultID},
+		)
+		Expect(status.Code(getErr)).To(Equal(codes.NotFound))
 	})
 
-	It("should update a vault's display name, table and columns", func() {
-		columns := []*coremeshv1.Column{
-			{Name: "name", DataType: "string"},
-			{Name: "age", DataType: "int32"},
-			{Name: "email", DataType: "string"},
-		}
+	It("should update a vault by adding a column", func() {
+		createResp, createErr := vaultService.CreateVault(
+			context.Background(),
+			&coremeshv1.CreateVaultRequest{
+				Name:  "update-test",
+				Table: "students",
+				Columns: []*coremeshv1.Column{
+					{Name: "name", DataType: "string"},
+					{Name: "email", DataType: "string"},
+				},
+			},
+		)
+		Expect(createErr).NotTo(HaveOccurred())
 
-		resp, err := vaultService.UpdateVault(
+		vaultID := createResp.GetVaultId()
+
+		key, keyErr := aero.NewKey(namespace, entity.VaultSetName, vaultID)
+		Expect(keyErr).NotTo(HaveOccurred())
+
+		DeferCleanup(func() {
+			_, deleteErr := dbClient.Delete(nil, key)
+			Expect(deleteErr).NotTo(HaveOccurred())
+		})
+
+		resp, updateErr := vaultService.UpdateVault(
 			context.Background(),
 			&coremeshv1.UpdateVaultRequest{
-				VaultId:     "vault-1",
-				DisplayName: "Updated Vault",
-				Table:       "students",
-				Columns:     columns,
+				VaultId: vaultID,
+				Table:   "students",
+				Columns: []*coremeshv1.Column{
+					{Name: "name", DataType: "string"},
+					{Name: "email", DataType: "string"},
+					{Name: "phone", DataType: "string"},
+				},
 			},
 		)
 
-		Expect(err).NotTo(HaveOccurred())
-		Expect(resp.GetVault().GetVaultId()).To(Equal("vault-1"))
-		Expect(resp.GetVault().GetDisplayName()).To(Equal("Updated Vault"))
+		Expect(updateErr).NotTo(HaveOccurred())
+		Expect(resp).NotTo(BeNil())
+		Expect(resp.GetVault().GetVaultId()).To(Equal(vaultID))
+		Expect(resp.GetVault().GetVersion()).To(Equal(int32(2)))
 		Expect(resp.GetVault().GetTable()).To(Equal("students"))
-		Expect(resp.GetVault().GetColumns()).To(Equal(columns))
+		Expect(resp.GetVault().GetColumns()).To(HaveLen(3))
 	})
 
-	It("should list all vaults", func() {
-		resp, err := vaultService.ListVaults(
+	It("should reject changing an existing column's data type", func() {
+		createResp, createErr := vaultService.CreateVault(
 			context.Background(),
-			&coremeshv1.ListVaultsRequest{},
+			&coremeshv1.CreateVaultRequest{
+				Name:  "datatype-update-test",
+				Table: "students",
+				Columns: []*coremeshv1.Column{
+					{Name: "email", DataType: "string"},
+				},
+			},
+		)
+		Expect(createErr).NotTo(HaveOccurred())
+
+		vaultID := createResp.GetVaultId()
+
+		key, keyErr := aero.NewKey(namespace, entity.VaultSetName, vaultID)
+		Expect(keyErr).NotTo(HaveOccurred())
+
+		DeferCleanup(func() {
+			_, deleteErr := dbClient.Delete(nil, key)
+			Expect(deleteErr).NotTo(HaveOccurred())
+		})
+
+		_, updateErr := vaultService.UpdateVault(
+			context.Background(),
+			&coremeshv1.UpdateVaultRequest{
+				VaultId: vaultID,
+				Table:   "students",
+				Columns: []*coremeshv1.Column{
+					{Name: "email", DataType: "int"},
+					{Name: "phone", DataType: "string"},
+				},
+			},
 		)
 
-		Expect(err).NotTo(HaveOccurred())
+		Expect(updateErr).To(HaveOccurred())
+		Expect(status.Code(updateErr)).To(Equal(codes.InvalidArgument))
+		Expect(status.Convert(updateErr).Message()).To(
+			Equal(fmt.Sprintf(cerrors.MsgColumnTypeChanged, "email", "string", "int")),
+		)
+	})
+
+	It("should list vaults with the requested limit", func() {
+		var keys []*aero.Key
+
+		for i := 0; i < 2; i++ {
+			createResp, createErr := vaultService.CreateVault(
+				context.Background(),
+				&coremeshv1.CreateVaultRequest{
+					Name:  fmt.Sprintf("list-test-%d", i),
+					Table: "students",
+					Columns: []*coremeshv1.Column{
+						{Name: "name", DataType: "string"},
+					},
+				},
+			)
+			Expect(createErr).NotTo(HaveOccurred())
+
+			key, keyErr := aero.NewKey(
+				namespace,
+				entity.VaultSetName,
+				createResp.GetVaultId(),
+			)
+			Expect(keyErr).NotTo(HaveOccurred())
+			keys = append(keys, key)
+		}
+
+		DeferCleanup(func() {
+			for _, key := range keys {
+				_, deleteErr := dbClient.Delete(nil, key)
+				Expect(deleteErr).NotTo(HaveOccurred())
+			}
+		})
+
+		resp, listErr := vaultService.ListVaults(
+			context.Background(),
+			&coremeshv1.ListVaultsRequest{Limit: 2},
+		)
+
+		Expect(listErr).NotTo(HaveOccurred())
 		Expect(resp.GetVaults()).To(HaveLen(2))
 	})
 })
