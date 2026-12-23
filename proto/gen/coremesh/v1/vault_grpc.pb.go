@@ -22,21 +22,21 @@ const (
 	SchemaService_CreateVault_FullMethodName = "/coremesh.v1.SchemaService/CreateVault"
 	SchemaService_GetVault_FullMethodName    = "/coremesh.v1.SchemaService/GetVault"
 	SchemaService_DeleteVault_FullMethodName = "/coremesh.v1.SchemaService/DeleteVault"
-	SchemaService_UpdateVault_FullMethodName = "/coremesh.v1.SchemaService/UpdateVault"
 	SchemaService_ListVaults_FullMethodName  = "/coremesh.v1.SchemaService/ListVaults"
+	SchemaService_UpdateVault_FullMethodName = "/coremesh.v1.SchemaService/UpdateVault"
 )
 
 // SchemaServiceClient is the client API for SchemaService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
-// Service definition
+// Schema Service
 type SchemaServiceClient interface {
 	CreateVault(ctx context.Context, in *CreateVaultRequest, opts ...grpc.CallOption) (*CreateVaultResponse, error)
 	GetVault(ctx context.Context, in *GetVaultRequest, opts ...grpc.CallOption) (*GetVaultResponse, error)
 	DeleteVault(ctx context.Context, in *DeleteVaultRequest, opts ...grpc.CallOption) (*DeleteVaultResponse, error)
-	UpdateVault(ctx context.Context, in *UpdateVaultRequest, opts ...grpc.CallOption) (*UpdateVaultResponse, error)
 	ListVaults(ctx context.Context, in *ListVaultsRequest, opts ...grpc.CallOption) (*ListVaultsResponse, error)
+	UpdateVault(ctx context.Context, in *UpdateVaultRequest, opts ...grpc.CallOption) (*UpdateVaultResponse, error)
 }
 
 type schemaServiceClient struct {
@@ -77,16 +77,6 @@ func (c *schemaServiceClient) DeleteVault(ctx context.Context, in *DeleteVaultRe
 	return out, nil
 }
 
-func (c *schemaServiceClient) UpdateVault(ctx context.Context, in *UpdateVaultRequest, opts ...grpc.CallOption) (*UpdateVaultResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateVaultResponse)
-	err := c.cc.Invoke(ctx, SchemaService_UpdateVault_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *schemaServiceClient) ListVaults(ctx context.Context, in *ListVaultsRequest, opts ...grpc.CallOption) (*ListVaultsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListVaultsResponse)
@@ -97,17 +87,27 @@ func (c *schemaServiceClient) ListVaults(ctx context.Context, in *ListVaultsRequ
 	return out, nil
 }
 
+func (c *schemaServiceClient) UpdateVault(ctx context.Context, in *UpdateVaultRequest, opts ...grpc.CallOption) (*UpdateVaultResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateVaultResponse)
+	err := c.cc.Invoke(ctx, SchemaService_UpdateVault_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SchemaServiceServer is the server API for SchemaService service.
 // All implementations must embed UnimplementedSchemaServiceServer
 // for forward compatibility.
 //
-// Service definition
+// Schema Service
 type SchemaServiceServer interface {
 	CreateVault(context.Context, *CreateVaultRequest) (*CreateVaultResponse, error)
 	GetVault(context.Context, *GetVaultRequest) (*GetVaultResponse, error)
 	DeleteVault(context.Context, *DeleteVaultRequest) (*DeleteVaultResponse, error)
-	UpdateVault(context.Context, *UpdateVaultRequest) (*UpdateVaultResponse, error)
 	ListVaults(context.Context, *ListVaultsRequest) (*ListVaultsResponse, error)
+	UpdateVault(context.Context, *UpdateVaultRequest) (*UpdateVaultResponse, error)
 	mustEmbedUnimplementedSchemaServiceServer()
 }
 
@@ -127,11 +127,11 @@ func (UnimplementedSchemaServiceServer) GetVault(context.Context, *GetVaultReque
 func (UnimplementedSchemaServiceServer) DeleteVault(context.Context, *DeleteVaultRequest) (*DeleteVaultResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteVault not implemented")
 }
-func (UnimplementedSchemaServiceServer) UpdateVault(context.Context, *UpdateVaultRequest) (*UpdateVaultResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateVault not implemented")
-}
 func (UnimplementedSchemaServiceServer) ListVaults(context.Context, *ListVaultsRequest) (*ListVaultsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListVaults not implemented")
+}
+func (UnimplementedSchemaServiceServer) UpdateVault(context.Context, *UpdateVaultRequest) (*UpdateVaultResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateVault not implemented")
 }
 func (UnimplementedSchemaServiceServer) mustEmbedUnimplementedSchemaServiceServer() {}
 func (UnimplementedSchemaServiceServer) testEmbeddedByValue()                       {}
@@ -208,24 +208,6 @@ func _SchemaService_DeleteVault_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
-func _SchemaService_UpdateVault_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateVaultRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SchemaServiceServer).UpdateVault(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SchemaService_UpdateVault_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SchemaServiceServer).UpdateVault(ctx, req.(*UpdateVaultRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _SchemaService_ListVaults_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListVaultsRequest)
 	if err := dec(in); err != nil {
@@ -240,6 +222,24 @@ func _SchemaService_ListVaults_Handler(srv interface{}, ctx context.Context, dec
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(SchemaServiceServer).ListVaults(ctx, req.(*ListVaultsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SchemaService_UpdateVault_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateVaultRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SchemaServiceServer).UpdateVault(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SchemaService_UpdateVault_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SchemaServiceServer).UpdateVault(ctx, req.(*UpdateVaultRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -264,12 +264,12 @@ var SchemaService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _SchemaService_DeleteVault_Handler,
 		},
 		{
-			MethodName: "UpdateVault",
-			Handler:    _SchemaService_UpdateVault_Handler,
-		},
-		{
 			MethodName: "ListVaults",
 			Handler:    _SchemaService_ListVaults_Handler,
+		},
+		{
+			MethodName: "UpdateVault",
+			Handler:    _SchemaService_UpdateVault_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

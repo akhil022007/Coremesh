@@ -3,16 +3,13 @@ syntax = "proto3";
 package coremesh.v1;
 
 import "google/api/annotations.proto";
-//import "google/api/field_behavior.proto";
 import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/abhi022002/Coremesh/proto/gen/coremesh/v1;coremeshv1";
 
-// Creating a column which helps to create a table.
+// Column
 message Column {
   string name = 1;
-
-  // Allowed values: string, int, float, bool (lowercase).
   string data_type = 2;
 }
 
@@ -35,10 +32,12 @@ message GetVaultRequest {
 message GetVaultResponse {
   string vault_id = 1;
   string name = 2;
-  string display_name = 3;
+  reserved 3;
+  reserved "display_name";
   google.protobuf.Timestamp create_time = 4;
   string table = 5;
   repeated Column columns = 6;
+  int32 version = 7;
 }
 
 // Delete Vault
@@ -52,7 +51,7 @@ message DeleteVaultResponse {
 
 // List Vaults
 message ListVaultsRequest {
-  int32 page_size = 1;
+  int32 limit = 1;
 }
 
 message ListVaultsResponse {
@@ -62,7 +61,8 @@ message ListVaultsResponse {
 // Update Vault
 message UpdateVaultRequest {
   string vault_id = 1;
-  string display_name = 2;
+  reserved 2;
+  reserved "display_name";
   string table = 3;
   repeated Column columns = 4;
 }
@@ -71,7 +71,7 @@ message UpdateVaultResponse {
   GetVaultResponse vault = 1;
 }
 
-// Service definition
+// Schema Service
 service SchemaService {
   rpc CreateVault(CreateVaultRequest) returns (CreateVaultResponse) {
     option (google.api.http) = {
@@ -88,14 +88,14 @@ service SchemaService {
     option (google.api.http) = {delete: "/v1/vaults/{vault_id}"};
   }
 
+  rpc ListVaults(ListVaultsRequest) returns (ListVaultsResponse) {
+    option (google.api.http) = {get: "/v1/vaults"};
+  }
+
   rpc UpdateVault(UpdateVaultRequest) returns (UpdateVaultResponse) {
     option (google.api.http) = {
       patch: "/v1/vaults/{vault_id}"
       body: "*"
     };
-  }
-
-  rpc ListVaults(ListVaultsRequest) returns (ListVaultsResponse) {
-    option (google.api.http) = {get: "/v1/vaults"};
   }
 }
