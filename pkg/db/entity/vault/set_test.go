@@ -22,6 +22,7 @@ var _ = Describe("Vault Set", func() {
 			Name:       "customers",
 			Version:    1,
 			CreateTime: 123456789,
+			Generation: 7,
 			TableBin:   table.NewBin("t_12345678", "students"),
 			ColumnsBin: columns.NewBin([]columns.Column{
 				{ID: "c_12345678", Name: "name", DataType: "string"},
@@ -40,11 +41,10 @@ var _ = Describe("Vault Set", func() {
 			bins[bin.Name] = bin.Value.GetObject()
 		}
 
-		bins[entity.VaultCreateTimeBin] = int(123456789)
-
 		record := &aero.Record{
-			Key:  key,
-			Bins: bins,
+			Key:        key,
+			Bins:       bins,
+			Generation: 42,
 		}
 
 		result, decodeErr := vault.FromAero(record)
@@ -57,10 +57,36 @@ var _ = Describe("Vault Set", func() {
 		Expect(result.Name()).To(Equal("customers"))
 		Expect(result.Version()).To(Equal(1))
 		Expect(result.CreateTime()).To(Equal(int64(123456789)))
+		Expect(result.Generation()).To(Equal(uint32(42)))
 
 		Expect(result.TableBin().ID()).To(Equal("t_12345678"))
 		Expect(result.TableBin().Name()).To(Equal("students"))
 		Expect(result.ColumnsBin().Columns()).To(Equal(set.ColumnsBin().Columns()))
+	})
+
+	It("converts int64 version and create time bins", func() {
+		key, keyErr := aero.NewKey("coremesh", entity.VaultSetName, "vault-123")
+		Expect(keyErr).NotTo(HaveOccurred())
+
+		bins := make(map[string]interface{})
+
+		for _, bin := range set.ToAero() {
+			bins[bin.Name] = bin.Value.GetObject()
+		}
+
+		bins[entity.VaultVersionBin] = int64(2)
+		bins[entity.VaultCreateTimeBin] = int64(987654321)
+
+		record := &aero.Record{
+			Key:  key,
+			Bins: bins,
+		}
+
+		result, decodeErr := vault.FromAero(record)
+
+		Expect(decodeErr).NotTo(HaveOccurred())
+		Expect(result.Version()).To(Equal(2))
+		Expect(result.CreateTime()).To(Equal(int64(987654321)))
 	})
 
 	It("rejects a nil record", func() {

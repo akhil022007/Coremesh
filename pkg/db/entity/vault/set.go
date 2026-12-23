@@ -16,6 +16,7 @@ type Set struct {
 	name       string
 	version    int
 	createTime int64
+	generation uint32
 	tableBin   *table.Bin
 	columnsBin *columns.Bin
 }
@@ -26,6 +27,7 @@ type SetOptions struct {
 	Name       string
 	Version    int
 	CreateTime int64
+	Generation uint32
 	TableBin   *table.Bin
 	ColumnsBin *columns.Bin
 }
@@ -37,6 +39,7 @@ func NewSet(opts *SetOptions) *Set {
 		name:       opts.Name,
 		version:    opts.Version,
 		createTime: opts.CreateTime,
+		generation: opts.Generation,
 		tableBin:   opts.TableBin,
 		columnsBin: opts.ColumnsBin,
 	}
@@ -51,9 +54,12 @@ func FromAero(rec *aero.Record) (*Set, error) {
 		return nil, fmt.Errorf("aerospike record key is nil")
 	}
 
-	keyValue := rec.Key.Value().GetObject()
+	keyValue := rec.Key.Value()
+	if keyValue == nil {
+		return nil, fmt.Errorf("aerospike record key value is nil")
+	}
 
-	vaultID, ok := keyValue.(string)
+	vaultID, ok := keyValue.GetObject().(string)
 	if !ok {
 		return nil, fmt.Errorf("invalid vault ID in record key")
 	}
@@ -63,16 +69,15 @@ func FromAero(rec *aero.Record) (*Set, error) {
 		return nil, fmt.Errorf("invalid vault name")
 	}
 
-	version, ok := rec.Bins[entity.VaultVersionBin].(int)
+	version, ok := toInt(rec.Bins[entity.VaultVersionBin])
 	if !ok {
 		return nil, fmt.Errorf("invalid vault version")
 	}
 
-	createTimeValue, ok := rec.Bins[entity.VaultCreateTimeBin].(int)
+	createTime, ok := toInt64(rec.Bins[entity.VaultCreateTimeBin])
 	if !ok {
 		return nil, fmt.Errorf("invalid vault create time")
 	}
-	createTime := int64(createTimeValue)
 
 	tableBin, err := table.FromAero(rec.Bins[entity.VaultTableBin])
 	if err != nil {
@@ -90,9 +95,32 @@ func FromAero(rec *aero.Record) (*Set, error) {
 		Name:       name,
 		Version:    version,
 		CreateTime: createTime,
+		Generation: rec.Generation,
 		TableBin:   tableBin,
 		ColumnsBin: columnsBin,
 	}), nil
+}
+
+func toInt(value interface{}) (int, bool) {
+	switch v := value.(type) {
+	case int:
+		return v, true
+	case int64:
+		return int(v), true
+	default:
+		return 0, false
+	}
+}
+
+func toInt64(value interface{}) (int64, bool) {
+	switch v := value.(type) {
+	case int:
+		return int64(v), true
+	case int64:
+		return v, true
+	default:
+		return 0, false
+	}
 }
 
 func (s *Set) ToAero() []*aero.Bin {
@@ -118,5 +146,6 @@ func (s *Set) VaultID() string          { return s.vaultID }
 func (s *Set) Name() string             { return s.name }
 func (s *Set) Version() int             { return s.version }
 func (s *Set) CreateTime() int64        { return s.createTime }
+func (s *Set) Generation() uint32       { return s.generation }
 func (s *Set) TableBin() *table.Bin     { return s.tableBin }
 func (s *Set) ColumnsBin() *columns.Bin { return s.columnsBin }
