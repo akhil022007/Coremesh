@@ -2,10 +2,12 @@ package service_test
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/google/uuid"
 
+	cerrors "github.com/abhi022002/Coremesh/internal/errors"
 	"github.com/abhi022002/Coremesh/pkg/db/entity"
 	"github.com/abhi022002/Coremesh/pkg/db/entity/vault"
 	"github.com/abhi022002/Coremesh/pkg/db/entity/vault/columns"
@@ -73,7 +75,7 @@ var _ = Describe("DBService GetVault", func() {
 		}))
 	})
 
-	It("returns an error when vault does not exist", func() {
+	It("returns ErrVaultNotFound when vault does not exist", func() {
 		db := dbservice.NewDBService(dbClient)
 
 		result, getErr := db.GetVault(
@@ -83,7 +85,7 @@ var _ = Describe("DBService GetVault", func() {
 		)
 
 		Expect(getErr).To(HaveOccurred())
-		Expect(getErr.Error()).To(ContainSubstring("Key not found"))
+		Expect(errors.Is(getErr, cerrors.ErrVaultNotFound)).To(BeTrue())
 		Expect(result).To(BeNil())
 	})
 })
