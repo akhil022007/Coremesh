@@ -23,7 +23,7 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// creating column which helps to create table
+// Column
 type Column struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -230,10 +230,10 @@ type GetVaultResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	VaultId       string                 `protobuf:"bytes,1,opt,name=vault_id,json=vaultId,proto3" json:"vault_id,omitempty"`
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	DisplayName   string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	CreateTime    *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
 	Table         string                 `protobuf:"bytes,5,opt,name=table,proto3" json:"table,omitempty"`
 	Columns       []*Column              `protobuf:"bytes,6,rep,name=columns,proto3" json:"columns,omitempty"`
+	Version       int32                  `protobuf:"varint,7,opt,name=version,proto3" json:"version,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -282,13 +282,6 @@ func (x *GetVaultResponse) GetName() string {
 	return ""
 }
 
-func (x *GetVaultResponse) GetDisplayName() string {
-	if x != nil {
-		return x.DisplayName
-	}
-	return ""
-}
-
 func (x *GetVaultResponse) GetCreateTime() *timestamppb.Timestamp {
 	if x != nil {
 		return x.CreateTime
@@ -308,6 +301,13 @@ func (x *GetVaultResponse) GetColumns() []*Column {
 		return x.Columns
 	}
 	return nil
+}
+
+func (x *GetVaultResponse) GetVersion() int32 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
 }
 
 // Delete Vault
@@ -402,7 +402,7 @@ func (x *DeleteVaultResponse) GetVaultId() string {
 // List Vaults
 type ListVaultsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	PageSize      int32                  `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	Limit         int32                  `protobuf:"varint,1,opt,name=limit,proto3" json:"limit,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -437,9 +437,9 @@ func (*ListVaultsRequest) Descriptor() ([]byte, []int) {
 	return file_coremesh_v1_vault_proto_rawDescGZIP(), []int{7}
 }
 
-func (x *ListVaultsRequest) GetPageSize() int32 {
+func (x *ListVaultsRequest) GetLimit() int32 {
 	if x != nil {
-		return x.PageSize
+		return x.Limit
 	}
 	return 0
 }
@@ -488,11 +488,10 @@ func (x *ListVaultsResponse) GetVaults() []*GetVaultResponse {
 	return nil
 }
 
-// update vault
+// Update Vault
 type UpdateVaultRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	VaultId       string                 `protobuf:"bytes,1,opt,name=vault_id,json=vaultId,proto3" json:"vault_id,omitempty"`
-	DisplayName   string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	Table         string                 `protobuf:"bytes,3,opt,name=table,proto3" json:"table,omitempty"`
 	Columns       []*Column              `protobuf:"bytes,4,rep,name=columns,proto3" json:"columns,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -532,13 +531,6 @@ func (*UpdateVaultRequest) Descriptor() ([]byte, []int) {
 func (x *UpdateVaultRequest) GetVaultId() string {
 	if x != nil {
 		return x.VaultId
-	}
-	return ""
-}
-
-func (x *UpdateVaultRequest) GetDisplayName() string {
-	if x != nil {
-		return x.DisplayName
 	}
 	return ""
 }
@@ -616,39 +608,38 @@ const file_coremesh_v1_vault_proto_rawDesc = "" +
 	"\x13CreateVaultResponse\x12\x19\n" +
 	"\bvault_id\x18\x01 \x01(\tR\avaultId\",\n" +
 	"\x0fGetVaultRequest\x12\x19\n" +
-	"\bvault_id\x18\x01 \x01(\tR\avaultId\"\xe6\x01\n" +
+	"\bvault_id\x18\x01 \x01(\tR\avaultId\"\xf1\x01\n" +
 	"\x10GetVaultResponse\x12\x19\n" +
 	"\bvault_id\x18\x01 \x01(\tR\avaultId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12!\n" +
-	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12;\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12;\n" +
 	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"createTime\x12\x14\n" +
 	"\x05table\x18\x05 \x01(\tR\x05table\x12-\n" +
-	"\acolumns\x18\x06 \x03(\v2\x13.coremesh.v1.ColumnR\acolumns\"/\n" +
+	"\acolumns\x18\x06 \x03(\v2\x13.coremesh.v1.ColumnR\acolumns\x12\x18\n" +
+	"\aversion\x18\a \x01(\x05R\aversionJ\x04\b\x03\x10\x04R\fdisplay_name\"/\n" +
 	"\x12DeleteVaultRequest\x12\x19\n" +
 	"\bvault_id\x18\x01 \x01(\tR\avaultId\"0\n" +
 	"\x13DeleteVaultResponse\x12\x19\n" +
-	"\bvault_id\x18\x01 \x01(\tR\avaultId\"0\n" +
-	"\x11ListVaultsRequest\x12\x1b\n" +
-	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\"K\n" +
+	"\bvault_id\x18\x01 \x01(\tR\avaultId\")\n" +
+	"\x11ListVaultsRequest\x12\x14\n" +
+	"\x05limit\x18\x01 \x01(\x05R\x05limit\"K\n" +
 	"\x12ListVaultsResponse\x125\n" +
-	"\x06vaults\x18\x01 \x03(\v2\x1d.coremesh.v1.GetVaultResponseR\x06vaults\"\x97\x01\n" +
+	"\x06vaults\x18\x01 \x03(\v2\x1d.coremesh.v1.GetVaultResponseR\x06vaults\"\x88\x01\n" +
 	"\x12UpdateVaultRequest\x12\x19\n" +
-	"\bvault_id\x18\x01 \x01(\tR\avaultId\x12!\n" +
-	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x14\n" +
+	"\bvault_id\x18\x01 \x01(\tR\avaultId\x12\x14\n" +
 	"\x05table\x18\x03 \x01(\tR\x05table\x12-\n" +
-	"\acolumns\x18\x04 \x03(\v2\x13.coremesh.v1.ColumnR\acolumns\"J\n" +
+	"\acolumns\x18\x04 \x03(\v2\x13.coremesh.v1.ColumnR\acolumnsJ\x04\b\x02\x10\x03R\fdisplay_name\"J\n" +
 	"\x13UpdateVaultResponse\x123\n" +
 	"\x05vault\x18\x01 \x01(\v2\x1d.coremesh.v1.GetVaultResponseR\x05vault2\xa8\x04\n" +
 	"\rSchemaService\x12g\n" +
 	"\vCreateVault\x12\x1f.coremesh.v1.CreateVaultRequest\x1a .coremesh.v1.CreateVaultResponse\"\x15\x82\xd3\xe4\x93\x02\x0f:\x01*\"\n" +
 	"/v1/vaults\x12f\n" +
 	"\bGetVault\x12\x1c.coremesh.v1.GetVaultRequest\x1a\x1d.coremesh.v1.GetVaultResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/v1/vaults/{vault_id}\x12o\n" +
-	"\vDeleteVault\x12\x1f.coremesh.v1.DeleteVaultRequest\x1a .coremesh.v1.DeleteVaultResponse\"\x1d\x82\xd3\xe4\x93\x02\x17*\x15/v1/vaults/{vault_id}\x12r\n" +
-	"\vUpdateVault\x12\x1f.coremesh.v1.UpdateVaultRequest\x1a .coremesh.v1.UpdateVaultResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*2\x15/v1/vaults/{vault_id}\x12a\n" +
+	"\vDeleteVault\x12\x1f.coremesh.v1.DeleteVaultRequest\x1a .coremesh.v1.DeleteVaultResponse\"\x1d\x82\xd3\xe4\x93\x02\x17*\x15/v1/vaults/{vault_id}\x12a\n" +
 	"\n" +
 	"ListVaults\x12\x1e.coremesh.v1.ListVaultsRequest\x1a\x1f.coremesh.v1.ListVaultsResponse\"\x12\x82\xd3\xe4\x93\x02\f\x12\n" +
-	"/v1/vaultsBAZ?github.com/abhi022002/Coremesh/proto/gen/coremesh/v1;coremeshv1b\x06proto3"
+	"/v1/vaults\x12r\n" +
+	"\vUpdateVault\x12\x1f.coremesh.v1.UpdateVaultRequest\x1a .coremesh.v1.UpdateVaultResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*2\x15/v1/vaults/{vault_id}BAZ?github.com/abhi022002/Coremesh/proto/gen/coremesh/v1;coremeshv1b\x06proto3"
 
 var (
 	file_coremesh_v1_vault_proto_rawDescOnce sync.Once
@@ -687,13 +678,13 @@ var file_coremesh_v1_vault_proto_depIdxs = []int32{
 	1,  // 6: coremesh.v1.SchemaService.CreateVault:input_type -> coremesh.v1.CreateVaultRequest
 	3,  // 7: coremesh.v1.SchemaService.GetVault:input_type -> coremesh.v1.GetVaultRequest
 	5,  // 8: coremesh.v1.SchemaService.DeleteVault:input_type -> coremesh.v1.DeleteVaultRequest
-	9,  // 9: coremesh.v1.SchemaService.UpdateVault:input_type -> coremesh.v1.UpdateVaultRequest
-	7,  // 10: coremesh.v1.SchemaService.ListVaults:input_type -> coremesh.v1.ListVaultsRequest
+	7,  // 9: coremesh.v1.SchemaService.ListVaults:input_type -> coremesh.v1.ListVaultsRequest
+	9,  // 10: coremesh.v1.SchemaService.UpdateVault:input_type -> coremesh.v1.UpdateVaultRequest
 	2,  // 11: coremesh.v1.SchemaService.CreateVault:output_type -> coremesh.v1.CreateVaultResponse
 	4,  // 12: coremesh.v1.SchemaService.GetVault:output_type -> coremesh.v1.GetVaultResponse
 	6,  // 13: coremesh.v1.SchemaService.DeleteVault:output_type -> coremesh.v1.DeleteVaultResponse
-	10, // 14: coremesh.v1.SchemaService.UpdateVault:output_type -> coremesh.v1.UpdateVaultResponse
-	8,  // 15: coremesh.v1.SchemaService.ListVaults:output_type -> coremesh.v1.ListVaultsResponse
+	8,  // 14: coremesh.v1.SchemaService.ListVaults:output_type -> coremesh.v1.ListVaultsResponse
+	10, // 15: coremesh.v1.SchemaService.UpdateVault:output_type -> coremesh.v1.UpdateVaultResponse
 	11, // [11:16] is the sub-list for method output_type
 	6,  // [6:11] is the sub-list for method input_type
 	6,  // [6:6] is the sub-list for extension type_name
