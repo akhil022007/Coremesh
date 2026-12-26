@@ -1,0 +1,140 @@
+syntax = "proto3";
+
+package coremesh.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/struct.proto";
+
+option go_package = "github.com/abhi022002/Coremesh/proto/gen/coremesh/v1;coremeshv1";
+
+// ---------- Insert ----------
+
+message InsertRecordData {
+  google.protobuf.Struct data = 1;
+}
+
+message InsertRequest {
+  string vault_id = 1;
+  string table_name = 2;
+  repeated InsertRecordData records = 3;
+}
+
+// Shared by Insert, Update and Get.
+message RecordResponseObject {
+  string record_id = 1;
+  map<string, string> tokens = 2;
+  google.protobuf.Struct data = 3;
+  string error = 4;
+  int32 http_code = 5;
+  string table_name = 6;
+}
+
+message InsertResponse {
+  repeated RecordResponseObject records = 1;
+}
+
+// ---------- Update ----------
+
+message UpdateRecordData {
+  string record_id = 1;
+  google.protobuf.Struct data = 2;
+}
+
+message UpdateRequest {
+  string vault_id = 1;
+  string table_name = 2;
+  repeated UpdateRecordData records = 3;
+}
+
+message UpdateResponse {
+  repeated RecordResponseObject records = 1;
+}
+
+// ---------- Get ----------
+
+message GetRequest {
+  string vault_id = 1;
+  string table_name = 2;
+  repeated string record_ids = 3;
+  repeated string columns = 4;
+  int32 limit = 5;
+}
+
+message GetResponse {
+  repeated RecordResponseObject records = 1;
+}
+
+// ---------- Delete ----------
+
+message DeleteRequest {
+  string vault_id = 1;
+  string table_name = 2;
+  repeated string record_ids = 3;
+}
+
+message DeleteResponseObject {
+  string record_id = 1;
+  string error = 2;
+  int32 http_code = 3;
+}
+
+message DeleteResponse {
+  repeated DeleteResponseObject records = 1;
+}
+
+// ---------- Detokenize ----------
+
+message DetokenizeRequest {
+  string vault_id = 1;
+  repeated string tokens = 2;
+}
+
+message DetokenizeResponseObject {
+  string token = 1;
+  google.protobuf.Value value = 2;
+  string error = 3;
+  int32 http_code = 4;
+}
+
+message DetokenizeResponse {
+  repeated DetokenizeResponseObject response = 1;
+}
+
+// ---------- Service ----------
+
+service RecordService {
+  rpc Insert(InsertRequest) returns (InsertResponse) {
+    option (google.api.http) = {
+      post: "/v1/records/insert"
+      body: "*"
+    };
+  }
+
+  rpc Update(UpdateRequest) returns (UpdateResponse) {
+    option (google.api.http) = {
+      post: "/v1/records/update"
+      body: "*"
+    };
+  }
+
+  rpc Get(GetRequest) returns (GetResponse) {
+    option (google.api.http) = {
+      post: "/v1/records/get"
+      body: "*"
+    };
+  }
+
+  rpc Delete(DeleteRequest) returns (DeleteResponse) {
+    option (google.api.http) = {
+      post: "/v1/records/delete"
+      body: "*"
+    };
+  }
+
+  rpc Detokenize(DetokenizeRequest) returns (DetokenizeResponse) {
+    option (google.api.http) = {
+      post: "/v1/tokens/detokenize"
+      body: "*"
+    };
+  }
+}
