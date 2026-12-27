@@ -11,11 +11,11 @@ import (
 	"time"
 
 	"github.com/abhi022002/Coremesh/pkg/config"
+	asdb "github.com/abhi022002/Coremesh/pkg/db/aerospike"
 	dbservice "github.com/abhi022002/Coremesh/pkg/db/service"
 	"github.com/abhi022002/Coremesh/pkg/service"
 	"github.com/abhi022002/Coremesh/pkg/validation"
 
-	asdb "github.com/abhi022002/Coremesh/pkg/db/aerospike"
 	as "github.com/aerospike/aerospike-client-go/v8"
 )
 
@@ -45,7 +45,14 @@ func NewApp(cfg *config.Config) (*App, error) {
 		cfg.Aerospike.Namespace,
 	)
 
-	grpcServer, err := NewGRPCServer(":"+grpcPort, client, vaultService)
+	recordService := service.NewRecordService()
+
+	grpcServer, err := NewGRPCServer(
+		":"+grpcPort,
+		client,
+		vaultService,
+		recordService,
+	)
 	if err != nil {
 		client.Close()
 		return nil, err

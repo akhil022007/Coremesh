@@ -19,13 +19,25 @@ type HTTPServer struct {
 func NewHTTPServer(address string, grpcAddress string) (*HTTPServer, error) {
 	mux := runtime.NewServeMux()
 
+	dialOptions := []grpc.DialOption{
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	}
+
 	err := coremeshv1.RegisterSchemaServiceHandlerFromEndpoint(
 		context.Background(),
 		mux,
 		grpcAddress,
-		[]grpc.DialOption{
-			grpc.WithTransportCredentials(insecure.NewCredentials()),
-		},
+		dialOptions,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	err = coremeshv1.RegisterRecordServiceHandlerFromEndpoint(
+		context.Background(),
+		mux,
+		grpcAddress,
+		dialOptions,
 	)
 	if err != nil {
 		return nil, err

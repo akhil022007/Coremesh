@@ -26,6 +26,7 @@ func NewGRPCServer(
 	address string,
 	client *as.Client,
 	vaultService *service.VaultService,
+	recordService *service.RecordService,
 ) (*GRPCServer, error) {
 	lis, err := net.Listen("tcp", address)
 	if err != nil {
@@ -41,6 +42,7 @@ func NewGRPCServer(
 	)
 
 	coremeshv1.RegisterSchemaServiceServer(s, vaultService)
+	coremeshv1.RegisterRecordServiceServer(s, recordService)
 	grpc_health_v1.RegisterHealthServer(s, healthServer)
 	reflection.Register(s)
 
